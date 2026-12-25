@@ -544,6 +544,21 @@ describe("classifySettle", () => {
     ).toBe("refused");
   });
 
+  it("knows the refusal names @x402/evm 2.35 added", () => {
+    const refusal = (errorReason: string) => ok({ success: false, transaction: "", errorReason });
+    for (const r of [
+      "invalid_exact_evm_payload",
+      "invalid_exact_evm_payload_recipient_mismatch",
+      "invalid_exact_evm_required_amount",
+      "invalid_exact_evm_failed_to_verify_signature",
+      "invalid_exact_evm_non_canonical_signature",
+    ]) {
+      expect(refusal(r).kind).toBe("refused");
+    }
+    // Reported from a send that failed, so it is not proof that nothing went out.
+    expect(refusal("invalid_exact_evm_facilitator_insufficient_balance").kind).toBe("unknown");
+  });
+
   it("treats everything else as unknown, keeping the first tx hash", () => {
     for (const s of [
       { success: true, transaction: "" },
