@@ -52,8 +52,8 @@ export function paymentDeadline(payload: PaymentPayload): number | null {
 }
 
 /**
- * Facilitator refusals from checks that run before anything is broadcast (@x402/evm 2.28
- * exact scheme: signature, amount, recipient, time window, balance, simulation). Only these
+ * Facilitator refusals from checks that run before anything is broadcast (@x402/evm 2.35
+ * to 2.35, exact scheme: signature, amount, recipient, time window, balance, simulation). Only these
  * prove no money moved. Anything else, including "transaction failed" (the facilitator's
  * catch-all for a broadcast that errored, which may still mine) and reasons from other
  * facilitators we don't know, is treated as "may have moved money".
@@ -74,6 +74,13 @@ export const PRE_BROADCAST_REASONS = new Set([
   "invalid_exact_evm_missing_eip712_domain",
   "invalid_exact_evm_network_mismatch",
   "invalid_exact_evm_recipient_mismatch",
+  // 2.35 names. "invalid_exact_evm_facilitator_insufficient_balance" is left out on purpose:
+  // it is reported from a failed send, so it doesn't prove nothing was broadcast.
+  "invalid_exact_evm_payload",
+  "invalid_exact_evm_payload_recipient_mismatch",
+  "invalid_exact_evm_required_amount",
+  "invalid_exact_evm_failed_to_verify_signature",
+  "invalid_exact_evm_non_canonical_signature",
   "asset_not_deployed_contract",
   "unsupported_payload_type",
   "unsupported_asset_transfer_method",
